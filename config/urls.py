@@ -9,9 +9,10 @@ from apps.accounts.views import (
     UserProfileView, VeterinarianProfileImageUploadView, VeterinarianProfileImageDeleteView,
     VeterinarianProfileUpdateView, VeterinarianListView,
     VeterinarianReviewListCreateView, VeterinarianReviewDetailView,
-    UserReviewListView, AppointmentReviewView, veterinarian_detail_page, book_appointment_page
+    UserReviewListView, AppointmentReviewView, veterinarian_detail_page, book_appointment_page,
+    DashboardStatsView
 )
-from apps.appointments.views import AvailableTimeSlotsView, AppointmentListCreateView
+from apps.appointments.views import AvailableTimeSlotsView, AppointmentListCreateView, AppointmentStatusUpdateView
 from apps.payments.views import (
     CreateCheckoutSessionView, 
     payment_page, payment_success, payment_cancel, stripe_webhook
@@ -35,11 +36,28 @@ def vet_profile_complete_page(request):
 def my_pets_page(request):
     return render(request, 'pets/my_pets.html')
 
+def dashboard_page(request):
+    return render(request, 'dashboard/dashboard.html')
+
+def appointments_page(request):
+    return render(request, 'appointments/appointments.html')
+
+def prescriptions_page(request):
+    return render(request, 'prescriptions/prescriptions.html')
+
+def chat_page(request):
+    return render(request, 'chat/community.html')
+
+
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', index, name='index'),
     path('signup/', signup_page, name='signup_page'),
     path('signin/', signin_page, name='signin_page'),
+    path('community/', chat_page, name='chat_page'),
+    path('dashboard/', dashboard_page, name='dashboard_page'),
+    path('appointments/', appointments_page, name='appointments_page'),
+    path('prescriptions/', prescriptions_page, name='prescriptions_page'),
     path('veterinarians/', veterinarians_page, name='veterinarians_page'),
     path('veterinarians/<uuid:veterinarian_id>/', veterinarian_detail_page, name='veterinarian_detail'),
     path('veterinarians/<uuid:veterinarian_id>/book/', book_appointment_page, name='book_appointment'),
@@ -57,12 +75,17 @@ urlpatterns = [
     path('api/pets/', include('apps.pets.urls')),
     path('veterinarian/complete-profile/', vet_profile_complete_page, name='vet_profile_complete'),
     # Review endpoints
-    path('api/veterinarians/<int:veterinarian_id>/reviews/', VeterinarianReviewListCreateView.as_view(), name='api_vet_review_list_create'),
-    path('api/reviews/<int:review_id>/', VeterinarianReviewDetailView.as_view(), name='api_vet_review_detail'),
+    path('api/veterinarians/<uuid:veterinarian_id>/reviews/', VeterinarianReviewListCreateView.as_view(), name='api_vet_review_list_create'),
+    path('api/reviews/<uuid:review_id>/', VeterinarianReviewDetailView.as_view(), name='api_vet_review_detail'),
     path('api/reviews/my/', UserReviewListView.as_view(), name='api_my_reviews'),
-    path('api/appointments/<int:appointment_id>/review/', AppointmentReviewView.as_view(), name='api_appointment_review'),
+    path('api/appointments/<uuid:appointment_id>/review/', AppointmentReviewView.as_view(), name='api_appointment_review'),
     path('api/appointments/available-slots/', AvailableTimeSlotsView.as_view(), name='api_available_slots'),
     path('api/appointments/', AppointmentListCreateView.as_view(), name='api_appointments'),
+    path('api/chat/', include('apps.chat.urls')),
+    path('api/appointments/<uuid:appointment_id>/status/', AppointmentStatusUpdateView.as_view(), name='api_appointment_status'),
+    path('api/dashboard/stats/', DashboardStatsView.as_view(), name='api_dashboard_stats'),
+    path('api/prescriptions/', include('apps.prescriptions.urls')),
+    path('api/notifications/', include('apps.notifications.urls')),
     # Payment endpoints
     path('api/payments/create-checkout-session/', CreateCheckoutSessionView.as_view(), name='api_create_checkout_session'),
     path('payment/', payment_page, name='payment_page'),

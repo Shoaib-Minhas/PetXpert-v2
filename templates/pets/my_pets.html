@@ -276,13 +276,14 @@
             if (response.ok) {
                 window.closeDeleteModal();
                 loadPets();
+                showToast('Pet profile deleted successfully!', 'success');
             } else {
                 const errorData = await response.json().catch(() => ({}));
-                alert(errorData.error || 'Failed to delete pet. Please try again.');
+                showToast(errorData.error || 'Failed to delete pet. Please try again.', 'error');
             }
         } catch (error) {
             console.error('Error:', error);
-            alert(`Connection error: ${error.message}`);
+            showToast(`Connection error: ${error.message}`, 'error');
         }
     };
 
@@ -469,6 +470,7 @@
             if (response.ok) {
                 closePetModal();
                 loadPets();
+                showToast(petId ? 'Pet profile updated successfully!' : 'Pet added successfully!', 'success');
             } else {
                 const errorData = await response.json().catch(() => ({}));
                 console.error('Server error:', errorData);
@@ -478,11 +480,11 @@
                 } else if (typeof errorData === 'object') {
                     errorMessage = Object.entries(errorData).map(([key, value]) => `${key}: ${Array.isArray(value) ? value.join(', ') : value}`).join('\n');
                 }
-                alert(errorMessage);
+                showToast(errorMessage, 'error');
             }
         } catch (error) {
             console.error('Error:', error);
-            alert(`Connection error: ${error.message}`);
+            showToast(`Connection error: ${error.message}`, 'error');
         }
     });
 

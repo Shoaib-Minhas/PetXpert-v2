@@ -10,7 +10,7 @@ class PaymentStatus(models.TextChoices):
     PARTIALLY_REFUNDED = 'PARTIALLY_REFUNDED', 'Partially Refunded'
 
 class Payment(BaseModel):
-    appointment = models.OneToOneField('appointments.Appointment', on_delete=models.RESTRICT, related_name='payment')
+    appointment = models.OneToOneField('appointments.Appointment', on_delete=models.CASCADE, related_name='payment')
     payer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='payments')
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     currency = models.CharField(max_length=3, default='PKR')

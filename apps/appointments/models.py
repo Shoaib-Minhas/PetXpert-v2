@@ -3,6 +3,7 @@ from apps.core.models import BaseModel
 from django.conf import settings
 
 class AppointmentStatus(models.TextChoices):
+    PENDING_PAYMENT = 'PENDING_PAYMENT', 'Pending Payment'
     PENDING = 'PENDING', 'Pending'
     CONFIRMED = 'CONFIRMED', 'Confirmed'
     IN_PROGRESS = 'IN_PROGRESS', 'In Progress'
@@ -25,7 +26,6 @@ class Appointment(BaseModel):
     class Meta:
         db_table = 'appointments_appointment'
         constraints = [
-            models.CheckConstraint(condition=models.Q(scheduled_at__gt=models.functions.Now()), name='chk_scheduled_future'),
             models.CheckConstraint(condition=models.Q(fee_charged__gte=0), name='chk_fee_non_negative'),
             models.CheckConstraint(condition=models.Q(duration_minutes=60), name='chk_duration_valid'),
         ]

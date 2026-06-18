@@ -88,6 +88,20 @@
             font-weight: 700;
             text-transform: uppercase;
         }
+        @keyframes slide-in-right {
+            0% { transform: translateX(120%); opacity: 0; }
+            100% { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes fade-out {
+            0% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(0.9); }
+        }
+        .toast-slide-in {
+            animation: slide-in-right 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        .toast-fade-out {
+            animation: fade-out 0.25s ease-out forwards;
+        }
     </style>
     {% block extra_head %}{% endblock %}
 </head>
@@ -102,7 +116,7 @@
         </div>
 
         <nav class="flex-1 px-4 py-6 space-y-1">
-            <a href="/" class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-[var(--surface-container-low)] rounded-xl transition-all group">
+            <a href="/dashboard/" id="nav-dashboard" class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-[var(--surface-container-low)] rounded-xl transition-all group">
                 <i data-lucide="layout-dashboard" class="w-5 h-5 group-hover:text-[var(--primary)]"></i>
                 <span class="font-semibold text-sm">Dashboard</span>
             </a>
@@ -114,15 +128,19 @@
                 <i data-lucide="paw-print" class="w-5 h-5 group-hover:text-[var(--primary)]"></i>
                 <span class="font-semibold text-sm">My Pets</span>
             </a>
-            <a href="#" class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-[var(--surface-container-low)] rounded-xl transition-all group">
+            <a href="/appointments/" id="nav-appointments" class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-[var(--surface-container-low)] rounded-xl transition-all group">
                 <i data-lucide="calendar" class="w-5 h-5 group-hover:text-[var(--primary)]"></i>
                 <span class="font-semibold text-sm">Appointments</span>
             </a>
-            <a href="#" class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-[var(--surface-container-low)] rounded-xl transition-all group">
-                <i data-lucide="clipboard-list" class="w-5 h-5 group-hover:text-[var(--primary)]"></i>
-                <span class="font-semibold text-sm">Health Records</span>
+            <a href="/prescriptions/" id="nav-prescriptions" class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-[var(--surface-container-low)] rounded-xl transition-all group">
+                <i data-lucide="pill" class="w-5 h-5 group-hover:text-[var(--primary)]"></i>
+                <span class="font-semibold text-sm">Prescriptions</span>
             </a>
-            <a href="#" onclick="openEditProfileModal()" class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-[var(--surface-container-low)] rounded-xl transition-all group">
+            <a href="/community/" id="nav-community" class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-[var(--surface-container-low)] rounded-xl transition-all group">
+                <i data-lucide="message-circle" class="w-5 h-5 group-hover:text-[var(--primary)]"></i>
+                <span class="font-semibold text-sm">Community Chat</span>
+            </a>
+            <a href="#" onclick="openEditProfileModal()" id="nav-profile" class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-[var(--surface-container-low)] rounded-xl transition-all group">
                 <i data-lucide="user" class="w-5 h-5 group-hover:text-[var(--primary)]"></i>
                 <span class="font-semibold text-sm">Edit Profile</span>
             </a>
@@ -150,10 +168,27 @@
                 
                 
                 <div class="flex items-center gap-4">
-                    <button class="w-10 h-10 rounded-xl bg-gray-50 flex items-center justify-center text-gray-500 hover:bg-gray-100 transition-colors relative">
-                        <i data-lucide="bell" class="w-5 h-5"></i>
-                        <span class="absolute top-2.5 right-2.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
-                    </button>
+                    <!-- Notification Bell and Dropdown -->
+                    <div class="relative flex items-center">
+                        <button id="notificationBtn" class="w-10 h-10 rounded-xl bg-gray-50 flex items-center justify-center text-gray-500 hover:bg-gray-100 transition-colors relative focus:outline-none">
+                            <i data-lucide="bell" class="w-5 h-5"></i>
+                            <span id="notificationBadge" class="absolute -top-1.5 -right-1.5 bg-red-500 text-white text-[9px] font-bold rounded-full w-5 h-5 flex items-center justify-center border-2 border-white shadow-sm hidden">0</span>
+                        </button>
+                        
+                        <!-- Dropdown Menu -->
+                        <div id="notificationDropdown" class="absolute right-0 top-12 w-80 bg-white border border-gray-100 rounded-2xl shadow-xl z-[100] hidden flex-col max-h-[400px] overflow-hidden">
+                            <div class="p-4 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
+                                <span class="font-bold text-gray-900 text-sm font-hanken">Notifications</span>
+                                <button id="markAllReadBtn" class="text-xs text-[var(--primary)] hover:underline font-semibold focus:outline-none hidden">Mark all as read</button>
+                            </div>
+                            <div id="notificationList" class="overflow-y-auto flex-1 divide-y divide-gray-100 max-h-[300px]">
+                                <div class="p-8 text-center text-gray-400 text-sm">
+                                    <i data-lucide="bell-off" class="w-8 h-8 mx-auto mb-2 opacity-50"></i>
+                                    No notifications yet
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                     
                     <div class="h-10 w-px bg-gray-100"></div>
                     
@@ -288,6 +323,62 @@
 
     <script>
         lucide.createIcons();
+
+        // Global Toast Notification System
+        window.showToast = function(message, type = 'success', duration = 4000) {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            toast.className = `toast-slide-in pointer-events-auto flex items-center gap-3 p-4 rounded-xl border bg-white shadow-xl max-w-sm w-full transition-all duration-300`;
+            
+            let borderClass = 'border-green-100';
+            let iconColor = 'text-green-600';
+            let iconName = 'check-circle';
+            
+            if (type === 'error') {
+                borderClass = 'border-red-100';
+                iconColor = 'text-red-600';
+                iconName = 'alert-circle';
+            } else if (type === 'warning') {
+                borderClass = 'border-yellow-100';
+                iconColor = 'text-yellow-500';
+                iconName = 'alert-triangle';
+            } else if (type === 'info') {
+                borderClass = 'border-blue-100';
+                iconColor = 'text-blue-600';
+                iconName = 'info';
+            }
+            
+            toast.classList.add(borderClass);
+
+            toast.innerHTML = `
+                <div class="flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center ${iconColor} bg-opacity-10 bg-current">
+                    <i data-lucide="${iconName}" class="w-5 h-5"></i>
+                </div>
+                <div class="flex-1 text-sm font-semibold text-gray-800">${message}</div>
+                <button class="text-gray-400 hover:text-gray-600 flex-shrink-0" onclick="this.parentElement.classList.add('toast-fade-out'); setTimeout(() => this.parentElement.remove(), 250)">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            `;
+
+            container.appendChild(toast);
+            
+            if (window.lucide) {
+                window.lucide.createIcons();
+            }
+
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.classList.add('toast-fade-out');
+                    setTimeout(() => {
+                        if (toast.parentElement) {
+                            toast.remove();
+                        }
+                    }, 250);
+                }
+            }, duration);
+        };
         
         const token = localStorage.getItem('access_token');
         const userData = localStorage.getItem('user');
@@ -552,13 +643,13 @@
                         // Reload profile image and close modal
                         loadProfileImage();
                         closeEditProfileModal();
-                        alert('Profile updated successfully!');
+                        showToast('Profile updated successfully!', 'success');
                     }
                 }
             })
             .catch(error => {
                 console.error('Error updating profile:', error);
-                alert('Error updating profile. Please try again.');
+                showToast('Error updating profile. Please try again.', 'error');
             });
         });
 
@@ -589,12 +680,12 @@
                 } else {
                     loadProfileImage();
                     closeEditProfileModal();
-                    alert('Profile updated successfully!');
+                    showToast('Profile updated successfully!', 'success');
                 }
             })
             .catch(error => {
                 console.error('Error uploading profile image:', error);
-                alert('Error uploading profile image. Please try again.');
+                showToast('Error uploading profile image. Please try again.', 'error');
             });
         }
 
@@ -620,30 +711,207 @@
             .then(data => {
                 loadProfileImage();
                 closeEditProfileModal();
-                alert('Profile updated successfully!');
+                showToast('Profile updated successfully!', 'success');
             })
             .catch(error => {
                 console.error('Error updating veterinarian profile:', error);
-                alert('Error updating veterinarian profile. Please try again.');
+                showToast('Error updating veterinarian profile. Please try again.', 'error');
             });
         }
 
         const currentPath = window.location.pathname;
-        if (currentPath === '/veterinarians/') {
-            const navVets = document.getElementById('nav-vets');
-            if (navVets) {
-                navVets.classList.add('sidebar-item-active');
-                navVets.classList.remove('text-gray-500');
+        const navMap = {
+            '/dashboard/': 'nav-dashboard',
+            '/veterinarians/': 'nav-vets',
+            '/my-pets/': 'nav-pets',
+            '/appointments/': 'nav-appointments',
+            '/prescriptions/': 'nav-prescriptions',
+        };
+        const activeId = navMap[currentPath];
+        if (activeId) {
+            const el = document.getElementById(activeId);
+            if (el) {
+                el.classList.add('sidebar-item-active');
+                el.classList.remove('text-gray-500');
             }
         }
-        if (currentPath === '/my-pets/') {
-            const navPets = document.getElementById('nav-pets');
-            if (navPets) {
-                navPets.classList.add('sidebar-item-active');
-                navPets.classList.remove('text-gray-500');
+
+        // ─── Notification System ──────────────────────────────────
+        let allNotifications = [];
+
+        function toggleNotificationDropdown() {
+            const dropdown = document.getElementById('notificationDropdown');
+            if (dropdown.classList.contains('hidden')) {
+                dropdown.classList.remove('hidden');
+                dropdown.classList.add('flex');
+                fetchNotifications();
+            } else {
+                dropdown.classList.add('hidden');
+                dropdown.classList.remove('flex');
             }
         }
+
+        async function fetchNotifications() {
+            if (!localStorage.getItem('access_token')) return; // not logged in yet
+            try {
+                const res = await authenticatedFetch('/api/notifications/');
+                if (!res.ok) return;
+                allNotifications = await res.json();
+                renderNotifications();
+            } catch (err) {
+                console.error('Error fetching notifications:', err);
+            }
+        }
+
+        function renderNotifications() {
+            const listEl = document.getElementById('notificationList');
+            const badgeEl = document.getElementById('notificationBadge');
+            const markAllBtn = document.getElementById('markAllReadBtn');
+            if (!listEl || !badgeEl || !markAllBtn) return;
+            
+            const unreadNotifications = allNotifications.filter(n => !n.is_read);
+            const unreadCount = unreadNotifications.length;
+            
+            // Update badge value and visibility
+            badgeEl.textContent = unreadCount;
+            if (unreadCount > 0) {
+                badgeEl.classList.remove('hidden');
+            } else {
+                badgeEl.classList.add('hidden');
+            }
+
+            // Update Mark All Read button visibility
+            if (unreadCount > 0) {
+                markAllBtn.classList.remove('hidden');
+            } else {
+                markAllBtn.classList.add('hidden');
+            }
+
+            if (unreadCount === 0) {
+                listEl.innerHTML = `
+                    <div class="p-8 text-center text-gray-400 text-sm">
+                        <i data-lucide="bell-off" class="w-8 h-8 mx-auto mb-2 opacity-50"></i>
+                        No notifications yet
+                    </div>`;
+                lucide.createIcons();
+                return;
+            }
+
+            const typeIcons = {
+                'APPOINTMENT_CREATED': { icon: 'calendar-plus', color: 'text-blue-500 bg-blue-50' },
+                'APPOINTMENT_CANCELLED': { icon: 'calendar-x', color: 'text-red-500 bg-red-50' },
+                'APPOINTMENT_STARTED': { icon: 'play', color: 'text-green-500 bg-green-50' },
+                'APPOINTMENT_COMPLETED': { icon: 'check-circle', color: 'text-emerald-500 bg-emerald-50' },
+                'PAYMENT_RECEIVED': { icon: 'credit-card', color: 'text-amber-500 bg-amber-50' },
+                'REVIEW_RECEIVED': { icon: 'star', color: 'text-yellow-500 bg-yellow-50' }
+            };
+
+            listEl.innerHTML = unreadNotifications.map(n => {
+                const config = typeIcons[n.notification_type] || { icon: 'bell', color: 'text-gray-500 bg-gray-50' };
+                const timeStr = formatNotificationTime(n.created_at);
+                
+                return `
+                    <div onclick="handleNotificationClick('${n.id}', '${n.notification_type}', '${n.related_id}')" 
+                         class="p-4 flex gap-3 hover:bg-gray-50 cursor-pointer transition-colors bg-blue-50/40 border-l-4 border-blue-500">
+                        <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${config.color}">
+                            <i data-lucide="${config.icon}" class="w-5 h-5"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-xs font-bold text-gray-900 truncate">${escapeHtml(n.title)}</p>
+                            <p class="text-[11px] text-gray-500 mt-0.5 line-clamp-2">${escapeHtml(n.content)}</p>
+                            <span class="text-[9px] text-gray-400 mt-1 block">${timeStr}</span>
+                        </div>
+                    </div>`;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function formatNotificationTime(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMin = Math.round(diffMs / 60000);
+            if (diffMin < 1) return 'Just now';
+            if (diffMin < 60) return `${diffMin}m ago`;
+            const diffHours = Math.round(diffMin / 60);
+            if (diffHours < 24) return `${diffHours}h ago`;
+            return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        async function handleNotificationClick(id, type, relatedId) {
+            // Mark as read API call
+            try {
+                await authenticatedFetch(`/api/notifications/${id}/mark-read/`, { method: 'POST' });
+            } catch (err) {
+                console.error(err);
+            }
+
+            // Navigation based on notification details
+            if (type.startsWith('APPOINTMENT_') || type === 'PAYMENT_RECEIVED') {
+                window.location.href = '/appointments/';
+            } else if (type === 'REVIEW_RECEIVED') {
+                window.location.href = '/dashboard/';
+            } else {
+                fetchNotifications(); // reload list
+            }
+        }
+
+        async function markAllNotificationsAsRead() {
+            try {
+                const res = await authenticatedFetch('/api/notifications/mark-all-read/', { method: 'POST' });
+                if (res.ok) {
+                    fetchNotifications();
+                }
+            } catch (err) {
+                console.error('Error marking all notifications read:', err);
+            }
+        }
+
+        // Setup Event Listeners
+        document.addEventListener('DOMContentLoaded', () => {
+            const btn = document.getElementById('notificationBtn');
+            if (btn) {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    toggleNotificationDropdown();
+                });
+            }
+
+            const markAllBtn = document.getElementById('markAllReadBtn');
+            if (markAllBtn) {
+                markAllBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    markAllNotificationsAsRead();
+                });
+            }
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', (e) => {
+                const dropdown = document.getElementById('notificationDropdown');
+                if (dropdown && !dropdown.classList.contains('hidden') && !dropdown.contains(e.target)) {
+                    dropdown.classList.add('hidden');
+                    dropdown.classList.remove('flex');
+                }
+            });
+
+            // Initial fetch and start periodic polling (every 10 seconds)
+            fetchNotifications();
+            setInterval(fetchNotifications, 10000);
+        });
     </script>
     {% block extra_js %}{% endblock %}
+    <!-- Global Toast Container -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3 pointer-events-none max-w-sm w-full"></div>
 </body>
 </html>

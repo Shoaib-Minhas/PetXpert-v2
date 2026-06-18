@@ -13,6 +13,20 @@
         .bg-primary { background-color: #003fb1; }
         .text-primary { color: #003fb1; }
         .border-primary { border-color: #003fb1; }
+        @keyframes slide-in-right {
+            0% { transform: translateX(120%); opacity: 0; }
+            100% { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes fade-out {
+            0% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(0.9); }
+        }
+        .toast-slide-in {
+            animation: slide-in-right 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        .toast-fade-out {
+            animation: fade-out 0.25s ease-out forwards;
+        }
     </style>
 </head>
 <body class="min-h-screen flex items-center justify-center p-4">
@@ -111,6 +125,62 @@
     <script>
         lucide.createIcons();
 
+        // Local Toast Notification System
+        function showToast(message, type = 'success', duration = 4000) {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            toast.className = `toast-slide-in pointer-events-auto flex items-center gap-3 p-4 rounded-xl border bg-white shadow-xl max-w-sm w-full transition-all duration-300`;
+            
+            let borderClass = 'border-green-100';
+            let iconColor = 'text-green-600';
+            let iconName = 'check-circle';
+            
+            if (type === 'error') {
+                borderClass = 'border-red-100';
+                iconColor = 'text-red-600';
+                iconName = 'alert-circle';
+            } else if (type === 'warning') {
+                borderClass = 'border-yellow-100';
+                iconColor = 'text-yellow-500';
+                iconName = 'alert-triangle';
+            } else if (type === 'info') {
+                borderClass = 'border-blue-100';
+                iconColor = 'text-blue-600';
+                iconName = 'info';
+            }
+            
+            toast.classList.add(borderClass);
+
+            toast.innerHTML = `
+                <div class="flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center ${iconColor} bg-opacity-10 bg-current">
+                    <i data-lucide="${iconName}" class="w-5 h-5"></i>
+                </div>
+                <div class="flex-1 text-sm font-semibold text-gray-800">${message}</div>
+                <button class="text-gray-400 hover:text-gray-600 flex-shrink-0" onclick="this.parentElement.classList.add('toast-fade-out'); setTimeout(() => this.parentElement.remove(), 250)">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            `;
+
+            container.appendChild(toast);
+            
+            if (window.lucide) {
+                window.lucide.createIcons();
+            }
+
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.classList.add('toast-fade-out');
+                    setTimeout(() => {
+                        if (toast.parentElement) {
+                            toast.remove();
+                        }
+                    }, 250);
+                }
+            }, duration);
+        }
+
         function setRole(role) {
             document.getElementById('role').value = role;
             const ownerBtn = document.getElementById('role_owner');
@@ -160,19 +230,21 @@
                         window.location.href = '/veterinarians/';
                     }
                 } else {
-                    alert(result.error || 'Something went wrong');
+                    showToast(result.error || 'Something went wrong', 'error');
                     submitBtn.disabled = false;
                     submitBtn.innerHTML = '<span>Create Account</span><i data-lucide="arrow-right" class="w-5 h-5"></i>';
                     lucide.createIcons();
                 }
             } catch (error) {
                 console.error('Error:', error);
-                alert('Connection error');
+                showToast('Connection error', 'error');
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = '<span>Create Account</span><i data-lucide="arrow-right" class="w-5 h-5"></i>';
                 lucide.createIcons();
             }
         });
     </script>
+    <!-- Global Toast Container -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3 pointer-events-none max-w-sm w-full"></div>
 </body>
 </html>

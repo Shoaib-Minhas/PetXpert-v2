@@ -5,13 +5,97 @@
 {% block page_title %}Complete Payment{% endblock %}
 {% block page_subtitle %}Secure payment for your appointment{% endblock %}
 
+{% block extra_head %}
+<style>
+    /* Theme color override variables */
+    :root {
+        --primary-brand: #003FB1;
+        --primary-brand-dark: #002D80;
+        --primary-brand-light: #F0F4FF;
+        --primary-brand-border: #E0EBFF;
+    }
+
+    /* Button Backgrounds */
+    .bg-blue-600 {
+        background-color: var(--primary-brand) !important;
+    }
+    .hover\:bg-blue-700:hover {
+        background-color: var(--primary-brand-dark) !important;
+    }
+
+    /* Light backgrounds & borders */
+    .bg-blue-50 {
+        background-color: var(--primary-brand-light) !important;
+    }
+    .border-blue-100 {
+        border-color: var(--primary-brand-border) !important;
+    }
+
+    /* Text Colors */
+    .text-blue-600 {
+        color: var(--primary-brand) !important;
+    }
+    .text-blue-700 {
+        color: var(--primary-brand-dark) !important;
+    }
+    .text-blue-900 {
+        color: #0A1E4A !important; /* Rich deep navy */
+    }
+
+    /* Back Button Styling */
+    .btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: #64748B;
+        font-size: 14px;
+        font-weight: 500;
+        margin-bottom: 12px;
+        transition: color .25s ease;
+        cursor: pointer;
+        background: none;
+        border: none;
+        padding: 0;
+    }
+    .btn-back:hover {
+        color: var(--primary-brand);
+    }
+    .btn-back i {
+        transition: transform .25s ease;
+    }
+    .btn-back:hover i {
+        transform: translateX(-4px);
+    }
+    /* Back Button Styling */
+    .vd-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 500;
+        padding-bottom: 20px;
+        transition: color .25s, gap .25s;
+        cursor: pointer;
+        background: none;
+        border: none;
+    }
+
+    .vd-back:hover {
+        color: #002D80;
+        gap: 10px;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+<div class="max-w-4xl mx-auto px-4 ">
     <!-- Back Button -->
-    <button onclick="history.back()" class="mb-6 flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors font-medium">
-        <i data-lucide="arrow-left" class="w-5 h-5"></i>
-        Back
-    </div>
+     <!-- Back Button -->
+     <button onclick="history.back()" class="vd-back">
+        <i data-lucide="arrow-left" style="width:16px;height:16px;"></i>
+        Back to Booking
+    </button>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <!-- Order Summary -->
@@ -133,6 +217,7 @@
     const scheduledAt = "{{ scheduled_at }}";
     const durationMinutes = "{{ duration_minutes }}";
     const reason = "{{ reason }}";
+    const appointmentId = "{{ appointment_id }}";
 
     async function proceedToPayment() {
         const payButton = document.getElementById('pay-button');
@@ -154,7 +239,8 @@
                     pet_id: petId,
                     scheduled_at: scheduledAt,
                     duration_minutes: durationMinutes,
-                    reason: reason
+                    reason: reason,
+                    appointment_id: appointmentId
                 })
             });
 
@@ -167,7 +253,7 @@
                 throw new Error(data.error || 'Failed to create checkout session');
             }
         } catch (error) {
-            alert('Failed to proceed to payment: ' + error.message);
+            showToast('Failed to proceed to payment: ' + error.message, 'error');
             payButton.disabled = false;
             buttonText.textContent = 'Pay Securely with Stripe';
         }

@@ -24,8 +24,8 @@ urlpatterns = [
     path('profile/vet/avatar/delete/', VeterinarianProfileImageDeleteView.as_view(), name='vet_profile_image_delete'),
     
     # Reviews
-    path('veterinarians/<int:veterinarian_id>/reviews/', VeterinarianReviewListCreateView.as_view(), name='vet_review_list_create'),
-    path('reviews/<int:review_id>/', VeterinarianReviewDetailView.as_view(), name='vet_review_detail'),
+    path('veterinarians/<uuid:veterinarian_id>/reviews/', VeterinarianReviewListCreateView.as_view(), name='vet_review_list_create'),
+    path('reviews/<uuid:review_id>/', VeterinarianReviewDetailView.as_view(), name='vet_review_detail'),
     path('reviews/my/', UserReviewListView.as_view(), name='my_reviews'),
-    path('appointments/<int:appointment_id>/review/', AppointmentReviewView.as_view(), name='appointment_review'),
+    path('appointments/<uuid:appointment_id>/review/', AppointmentReviewView.as_view(), name='appointment_review'),
 ]
