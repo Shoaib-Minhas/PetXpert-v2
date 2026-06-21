@@ -12,7 +12,7 @@
 
 ```bash
 git clone <repository-url>
-cd PetXpert_Final_Updated
+cd PetXpert
 ```
 
 ### 2. Create Virtual Environment
@@ -91,7 +91,7 @@ The application will be available at `http://127.0.0.1:8000`
 ## Project Structure
 
 ```
-PetXpert_Final_Updated/
+PetXpert/
 ├── apps/                    # Django applications
 │   ├── accounts/           # User authentication
 │   ├── appointments/       # Appointment booking
@@ -209,7 +209,7 @@ pip install torch torchvision Pillow timm
 The trained model checkpoint is **not** included in the Git repository (excluded via `.gitignore`).
 Download it separately:
 
-- **Google Drive:** [Download efficientnet-pet-disease.pth]() https://drive.google.com/file/d/1sO0Zsq7-N4WX5lTHTcg3rGxJahGi2sWT/view?usp=drive_link
+- **[Download efficientnet-pet-disease.pth from Google Drive](https://drive.google.com/file/d/1sO0Zsq7-N4WX5lTHTcg3rGxJahGi2sWT/view?usp=drive_link)**
 -
 
 #### 3. Place the checkpoint
