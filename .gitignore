@@ -1,1 +1,27 @@
+# Environment
 .env
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual environment
+venv/
+.venv/
+
+# Database
+db.sqlite3
+
+# Uploads & media (user-generated)
+uploads/
+media/
+
+# Static (collected)
+static/
+
+# Data
+data/
+
+# Services
+services/

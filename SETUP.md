@@ -61,7 +61,12 @@ STRIPE_WEBHOOK_SECRET=whsec_your_webhook_secret
 
 # Email Configuration (optional)
 EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend
+
+# Groq API (required for AI Diagnosis)
+GROQ_API_KEY=gsk_your_groq_api_key_here
+GROQ_MODEL=llama-3.3-70b-versatile
 ```
+**Important**: Get your Groq API key at [https://console.groq.com/keys](https://console.groq.com/keys). The AI Diagnosis feature will not work without it.
 
 ### 5. Database Setup
 
@@ -80,6 +85,8 @@ python manage.py runserver
 ```
 
 The application will be available at `http://127.0.0.1:8000`
+
+
 
 ## Project Structure
 
@@ -109,6 +116,7 @@ PetXpert_Final_Updated/
 
 ## Key Features
 
+- **AI Diagnosis**: AI-powered pet health assessment with symptom analysis, image upload (EfficientNet B3/B4 classification), and real-time  SSE streaming responses via Groq API (Llama 3.3 70B)
 - **User Authentication**: JWT-based authentication system
 - **Veterinarian Profiles**: Search and book appointments with veterinarians
 - **Pet Management**: Add and manage pet profiles
@@ -185,6 +193,42 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 ### Environment Variables
 
 Set `DEBUG=False` and configure production database in `.env` file.
+
+### Image Classification Model (EfficientNet)
+
+For pet disease image classification, a fine-tuned EfficientNet B3/B4 model (~71 MB) is used.
+
+#### 1. Install PyTorch and dependencies
+
+```bash
+pip install torch torchvision Pillow timm
+```
+
+#### 2. Download the trained model checkpoint
+
+The trained model checkpoint is **not** included in the Git repository (excluded via `.gitignore`).
+Download it separately:
+
+- **Google Drive:** [Download efficientnet-pet-disease.pth]() https://drive.google.com/file/d/1sO0Zsq7-N4WX5lTHTcg3rGxJahGi2sWT/view?usp=drive_link
+-
+
+#### 3. Place the checkpoint
+
+Move the downloaded file to:
+
+```
+data/model_checkpoints/efficientnet-pet-disease.pth
+```
+
+The directory structure should look like:
+
+```
+data/
+├── datasets/
+│   └── README.md
+└── model_checkpoints/
+    └── efficientnet-pet-disease.pth   ← place here
+```
 
 ## Support
 

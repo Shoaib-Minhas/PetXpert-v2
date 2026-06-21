@@ -142,3 +142,28 @@ CHAT_PAGE_SIZE = 50
 
 # Base URL for building absolute URIs (used for avatars in WebSocket messages)
 BASE_URL = 'http://127.0.0.1:8000'
+
+# ── AI Diagnosis / Chat Settings ──────────────────────────────────────────
+
+# Groq API (Llama 3.3 70B for text generation)
+GROQ_API_KEY = config('GROQ_API_KEY', default='')
+GROQ_MODEL = config('GROQ_MODEL', default='llama-3.3-70b-versatile')
+
+# EfficientNet Model (pet disease image classification)
+# Options: 'efficientnet-b3' or 'efficientnet-b4'
+EFFICIENTNET_VARIANT = config('EFFICIENTNET_VARIANT', default='efficientnet-b4')
+EFFICIENTNET_NUM_CLASSES = int(config('EFFICIENTNET_NUM_CLASSES', default='5'))
+EFFICIENTNET_MODEL_PATH = config(
+    'EFFICIENTNET_MODEL_PATH',
+    default=str(BASE_DIR / 'data' / 'model_checkpoints' / 'efficientnet-pet-disease.pth')
+)
+EFFICIENTNET_IMAGE_SIZE = int(config('EFFICIENTNET_IMAGE_SIZE', default='380'))
+DEVICE = config('DEVICE', default='cpu')
+
+# LLM Settings
+LLM_TEMPERATURE = float(config('LLM_TEMPERATURE', default='0.4'))
+LLM_MAX_TOKENS = int(config('LLM_MAX_TOKENS', default='1024'))
+
+# File Upload
+MAX_IMAGE_SIZE_MB = int(config('MAX_IMAGE_SIZE_MB', default='10'))
+UPLOAD_DIR = BASE_DIR / 'uploads'

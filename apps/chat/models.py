@@ -72,3 +72,9 @@ class Attachment(BaseModel):
 
     def __str__(self):
         return self.file_name
+
+
+# AI Diagnosis models (defined in separate file to avoid name collisions with
+# the community chat Message model — Community: Message(BaseModel) at chat_message,
+# AI: AiMessage at chat_ai_messages).
+from .ai_models import AiSession, AiMessage, AiDiagnosis, AiTreatment, AiEmbedding  # noqa: F401, E402

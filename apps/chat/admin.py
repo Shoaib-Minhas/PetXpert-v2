@@ -25,3 +25,6 @@ class AttachmentAdmin(admin.ModelAdmin):
     list_filter = ['file_type', 'created_at']
     search_fields = ['file_name', 'message__content']
     readonly_fields = ['id', 'created_at', 'updated_at']
+
+# Also register AI Diagnosis models (imports side-effect: registers via @admin.register decorators)
+from .ai_admin import *  # noqa: F403, E402
